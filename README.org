@@ -1,12 +1,6 @@
-#+TITLE: Leo's Field 
+#+TITLE: Leo's Field
 
 * Dependencies
-In order to build, these packages is needed:
-
-+ npm
-+ postcss-cli (from npm)
-+ autoprefixer (from npm)
-
 Before building the site, run ~generate-img.sh~ to generate images for web use. A working instance of ImageMagick that has =WebP= and =AVIF= support and OptiPNG are required.
 
 * License

@@ -1,5 +1,5 @@
 baseURL = "https://szclsya.me"
-languageCode = "en-us"
+locale = "en-us"
 DefaultContentLanguage = "en"
 title = "Leo's Field"
 
@@ -12,6 +12,11 @@ title = "Leo's Field"
 [params]
   description = "Increscunt animi, virescit volnere virtus."
   author = "Leo Shen"
+  email = "i@szclsya.me"
+  [params.cssBuild]
+    target = ["chrome30", "firefox27", "safari9", "ios9"]
+    externals = ["/fonts/*"]
+
 
 [taxonomies]
   tag = "tags"
@@ -24,3 +29,7 @@ title = "Leo's Field"
     weight = 1
   [languages.zh-cn]
     weight = 2
+
+# Allow org-mode files
+[security]
+  allowContent = ["! ^text/html$"]

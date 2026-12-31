@@ -1,0 +1,5 @@
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  Link: </css/mk2.min.css>; rel=preload; as=style

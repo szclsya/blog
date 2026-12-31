@@ -4,7 +4,7 @@
 
 {{ define "main" }}
   <div id="offcenter">
-    <header> 
+    <header>
       <div id="nav" class="slim">
         <div class="location">
           <a id="site-title" class="no-dot" href='{{ "/" | relLangURL }}'>Leo's Field</a>
@@ -31,7 +31,7 @@
               </div>
             </div>
             <a class="item-content no-dot" href="{{.Permalink}}">
-              <h1 class="item-title">{{.Title}}</h1>
+              <h2 class="item-title">{{.Title}}</h2>
               <p class="item-description">{{ .Description }}</p>
               <div class="badge hide-on-narrowest">
                 {{- range .Params.tags -}}

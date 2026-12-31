@@ -1,3 +1,5 @@
+@use "../config.sass" as *
+
 body
   font-family: $sansSerifFonts
   font-size: 17px
@@ -23,6 +25,10 @@ a
 a.no-dot
   &:after
     content: none
+
+a:focus-visible
+  outline: 2px solid $blue
+  outline-offset: 2px
 
 h1, h2, h3, h4, h5
   font-family: $serifFonts
@@ -91,5 +97,5 @@ code
   // Line number
   tr td:first-child
     padding: 0 .8em
-    opacity: .5
+    opacity: .75
     user-select: none

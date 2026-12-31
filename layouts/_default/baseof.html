@@ -14,7 +14,6 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
     <link rel="canonical" href="{{ .Permalink }}" />
     <meta property="og:site_name" content="{{ .Site.Title }}" />
-    <meta property="og:image" content="favicon.svg" />
     <meta name="author" content="{{ .Site.Params.Author }}">
     <meta property="og:url" content="{{ .Permalink }}" />
     <meta name="darkreader-lock">
@@ -25,8 +24,8 @@
       <meta name="description" content="{{ .Description }}" />
     {{- end -}}
 
-    {{- with resources.Get "css/mk2.sass" | toCSS | postCSS | resources.Minify -}}
-      <style>{{ .Content | safeCSS }}</style>
+    {{- with resources.Get "css/mk2.sass" | toCSS | css.Build .Site.Params.cssBuild | minify -}}
+      <link rel="stylesheet" href="{{ .RelPermalink }}">
     {{- end -}}
 
     {{- block "stylesheet" . -}}
@@ -44,26 +43,25 @@
   <body>
     {{- block "main" . -}}
     {{- end -}}
-  </body>
 
-  <div id="action-botton">
-    <div class="action-wrapper">
-	  <div class="action meter">
-	    <span id="progress_meter">JS</span>
-	  </div>
-	  <a href="#top" class="action up no-dot">
-        <svg xmlns='http://www.w3.org/2000/svg' class='icon' viewBox='0 0 512 512'><title>Arrow Up</title><path fill='none' stroke='currentColor' stroke-linecap='square' stroke-miterlimit='10' stroke-width='48' d='M112 244l144-144 144 144M256 120v292'/></svg>
-	  </a>
+    <div id="action-botton">
+      <div class="action-wrapper">
+	    <div class="action meter">
+	      <span id="progress_meter">JS</span>
+	    </div>
+	    <a href="#top" class="action up no-dot">
+          <svg xmlns='http://www.w3.org/2000/svg' class='icon' viewBox='0 0 512 512'><title>Arrow Up</title><path fill='none' stroke='currentColor' stroke-linecap='square' stroke-miterlimit='10' stroke-width='48' d='M112 244l144-144 144 144M256 120v292'/></svg>
+	    </a>
+      </div>
     </div>
-  </div>
 
-  {{- with resources.Get "js/mk2.js" | resources.Minify -}}
-    <script>{{ .Content | safeJS }}</script>
-  {{- end -}}
-
-  <script data-goatcounter="https://clicks.szclsya.me/count"
-          async src="https://clicks.szclsya.me/count.js"></script>
-  <noscript>
-    <img src="https://clicks.szclsya.me/count?p={{ .Path | safeURL }}">
-  </noscript>
+    {{- with resources.Get "js/mk2.js" | resources.Minify -}}
+      <script>{{ .Content | safeJS }}</script>
+    {{- end -}}
+    <script data-goatcounter="https://clicks.szclsya.me/count"
+            async src="https://clicks.szclsya.me/count.js"></script>
+    <noscript>
+      <img src="https://clicks.szclsya.me/count?p={{ .Path | safeURL }}">
+    </noscript>
+  </body>
 </html>

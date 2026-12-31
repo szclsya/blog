@@ -4,9 +4,7 @@
 
 {{- define "meta" -}}
   <meta property="og:title" content="{{ .Title }} - {{ .Site.Title }}" />
-  <meta property="og:description" content="{{ .Page.Description }}" />
   <meta property="og:type" content="article" />
-  <meta property="og:type" content="website" />
   <meta property="og:description" content="{{ .Description }}" />
   <meta name="description" content="{{ .Description }}" />
   <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z0700" }}" />
@@ -67,7 +65,7 @@
             {{- if isset .Params "series" -}}
               <h3 class="series-title">{{- i18n "other-articles-in-this-series" -}}</h3>
               {{- $series := index .Site.Taxonomies "series" -}}
-              
+
               <ul>
                 {{- range (index $series (lower .Params.series)).Pages.ByDate -}}
                   <li>
@@ -76,8 +74,8 @@
                     {{- else -}}
                       <a href="{{ .Permalink }}">{{ .Title }}</a>
                     {{- end -}}
-                {{- end -}}
                   </li>
+                {{- end -}}
               </ul>
 
             {{- end -}}
