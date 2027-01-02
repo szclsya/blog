@@ -17,12 +17,23 @@ title = "Leo's Field"
     target = ["chrome30", "firefox27", "safari9", "ios9"]
     externals = ["/fonts/*"]
 
-
 [taxonomies]
   tag = "tags"
   series = "series"
   # Used by notes
   category = "category"
+
+[imaging]
+  [imaging.jpeg]
+    quality = 80
+  [imaging.webp]
+    quality = 80
+    method = 6
+    hint = "photo"
+  [imaging.avif]
+    quality = 60
+    encoderSpeed = 8
+    hint = "photo"
 
 [languages]
   [languages.en]

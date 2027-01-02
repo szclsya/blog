@@ -1,57 +1,112 @@
-{{ $caption := (.Get "caption") }}
-{{ $src := (.Get "src") }}
+{{- /*
+  arguments:
+    src     required, page bundle or global resource path
+    caption figcaption text
+    hint    photo|picture|drawing|icon|text (resampling hint)
+    exif    0 off (default), 1 basic (focal length, aperture, shutter speed, ISO)
+            2 basic plus camera model and lens
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- $caption := .Get "caption" -}}
+{{- $hint := .Get "hint" -}}
+{{- $key := strings.TrimPrefix "/" $src -}}
+{{- $exifArg := .Get "exif" -}}
+{{- if and $exifArg (not (in (slice "0" "1" "2" 0 1 2) $exifArg)) -}}
+  {{- errorf "img shortcode: invalid exif %q for %q (want 0|1|2)" $exifArg $src -}}
+{{- end -}}
+{{- $exifMode := int $exifArg -}}
+{{- $image := or (.Page.Resources.Get $key) (resources.Get $key) -}}
+{{- if not $image -}}
+  {{- errorf "img shortcode: no image found for %q (page or global resource)" $src -}}
+{{- end -}}
 
-{{ $Ext := (path.Ext $src) }}
-<figure>
-  <picture>
-    {{- $isJPG := eq $Ext ".jpg" -}}
-    {{- $isPNG := eq $Ext ".png" -}}
-
-    {{- if ($isJPG) -}}
-      {{- $avifPath:= replace $src ".jpg" ".avif" -}}
-      {{- $avifImage := resources.Get (printf "%s" $avifPath) -}}
-
-      {{- if $avifImage -}}
-        <source srcset="{{ $avifImage.Permalink }}" type="image/avif" >
-      {{- end }}
-
-      {{- $webpPath:= replace $src ".jpg" ".webp" -}}
-      {{- $webpImage := resources.Get (printf "%s" $webpPath) -}}
-
-      {{- if $webpImage -}}
-        <source srcset="{{ $webpImage.Permalink }}" type="image/webp" >
-      {{- end -}}
-    {{- end }}
-
-    {{ if ($isPNG) -}}
-      {{- $avifPath:= replace $src ".png" ".avif" -}}
-      {{- $avifImage := resources.Get (printf "%s" $avifPath) -}}
-
-      {{ if $avifImage -}}
-        <source srcset="{{ $avifImage.Permalink }}" type="image/avif" >
-      {{- end }}
-
-      {{ $webpPath:= replace $src ".png" ".webp" }}
-      {{- $webpImage := resources.Get (printf "%s" $webpPath) -}}
-
-      {{- if $webpImage -}}
-        <source srcset="{{ $webpImage.Permalink }}" type="image/webp" >
-      {{- end -}}
-    {{- end }}
-
-    {{- $image := resources.Get (printf "%s" $src) -}}
-    <img
-      src="{{ $image.Permalink }}"
-      alt="{{ $caption }}"
-      width="{{ $image.Width }}"
-      height="{{ $image.Height }}"
-      loading="lazy"
-      decoding="async"
-    />
-  </picture>
-  {{- if $caption -}}
-  <figcaption>
-    {{ $caption }}
-  </figcaption>
+{{- $spec := "fit 2500x2500" -}}
+{{- with $hint -}}
+  {{- if not (in (slice "photo" "picture" "drawing" "icon" "text") .) -}}
+    {{- errorf "img shortcode: invalid hint %q for %q (want photo|picture|drawing|icon|text)" . $src -}}
   {{- end -}}
+  {{- $spec = printf "%s %s" $spec . -}}
+{{- end -}}
+
+{{- $alt := $caption | plainify -}}
+<figure>
+{{- if reflect.IsImageResourceProcessable $image -}}
+  {{- if eq (path.Ext $key) ".gif" -}}
+    {{- $gif := $image.Process (printf "%s gif" $spec) -}}
+    <img src="{{ $gif.RelPermalink }}"
+         alt="{{ $alt }}"
+         width="{{ $gif.Width }}" height="{{ $gif.Height }}"
+         loading="lazy" decoding="async">
+  {{- else -}}
+    {{- $avif := $image.Process (printf "%s avif" $spec) -}}
+    {{- $webp := $image.Process (printf "%s webp" $spec) -}}
+    {{- /* jpeg/png fallback: minified only when the source exceeds the cap */ -}}
+    {{- $fallback := $image -}}
+    {{- if gt $image.Width 2500 -}}
+      {{- $fallback = $image.Process $spec -}}
+    {{- end -}}
+    <picture>
+      <source srcset="{{ $avif.RelPermalink }}" type="image/avif">
+      <source srcset="{{ $webp.RelPermalink }}" type="image/webp">
+      <img src="{{ $fallback.RelPermalink }}"
+           alt="{{ $alt }}"
+           width="{{ $fallback.Width }}" height="{{ $fallback.Height }}"
+           loading="lazy" decoding="async">
+    </picture>
+  {{- end -}}
+{{- else -}}
+  <img src="{{ $image.RelPermalink }}"
+       alt="{{ $alt }}"
+       loading="lazy">
+{{- end -}}
+
+{{- $exif := dict -}}
+{{- if and (ge $exifMode 1) (reflect.IsImageResourceWithMeta $image) -}}
+  {{- $exif = $image.Meta.Exif -}}
+{{- end -}}
+{{- /* missing keys and zeros stay falsy, so adapted lenses lose those spans;
+     makers such as Sony report "----" for unknown glass, hence the trim */ -}}
+{{- $focal := float $exif.FocalLength -}}
+{{- $aperture := float $exif.FNumber -}}
+{{- $shutter := float $exif.ExposureTime -}}
+{{- $iso := float $exif.ISO -}}
+{{- $model := and (ge $exifMode 2) (strings.Trim (or $exif.Model "") "- ") -}}
+{{- $lens := and (ge $exifMode 2) (strings.Trim (or $exif.LensModel "") "- ") -}}
+{{- $brand := index (strings.Split (strings.TrimSpace (or $exif.Make "")) " ") 0 -}}
+{{- $shoot := or $focal $aperture $shutter $iso -}}
+{{- $cam := or $model $lens -}}
+
+{{- if or $caption $shoot $cam -}}
+<figcaption>
+  {{- if or $shoot $cam -}}
+    <div class="exif">
+      {{- if $model -}}
+        <small>
+          {{- /* no Make prefix when the model string already names the maker */ -}}
+          {{ if and $brand (not (in (strings.ToUpper $model) (strings.ToUpper $brand))) }}{{ $brand }} {{ end }}{{ $model }}
+        </small>
+      {{- end -}}
+      {{- if $lens }}
+        <small>{{ $lens }}</small>
+      {{- end -}}
+      <small>
+        {{- if $focal }}
+          <span>{{ $focal }}mm</span>
+        {{- end }}
+        {{- if $aperture }}
+          <span>f/{{ $aperture }}</span>
+        {{- end }}
+        {{- if $shutter }}
+          <span>{{ if lt $shutter 1.0 }}1/{{ math.Round (div 1.0 $shutter) }}s{{ else }}{{ $shutter }}s{{ end }}</span>
+        {{- end }}
+        {{- if $iso }}
+          <span>ISO {{ $iso }}</span>
+        {{- end }}
+      </small>
+    </div>
+  {{- end -}}
+  {{- with $caption }}{{ . }}{{ end -}}
+</figcaption>
+{{- end -}}
+
 </figure>
